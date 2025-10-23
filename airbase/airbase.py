@@ -289,7 +289,7 @@ class AirbaseRequest:
 
     def download_to_directory(
         self,
-        dir: str | Path,
+        dir: Path | str,
         skip_existing: bool = True,
         raise_for_status: bool = True,
     ) -> AirbaseRequest:
