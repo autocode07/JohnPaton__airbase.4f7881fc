@@ -194,6 +194,65 @@ class AirbaseClient:
 
 
 class AirbaseRequest:
+
+    def download_metadata(self, filepath: str | Path) -> None:
+        """
+        Download the metadata TSV file.
+
+        See http://discomap.eea.europa.eu/map/fme/AirQualityExport.htm.
+
+        :param filepath: Where to save the TSV
+        """
+        # ensure the path is valid
+        filepath = Path(filepath)
+        if not filepath.parent.is_dir():
+            raise NotADirectoryError(
+                f"{filepath.parent.resolve()} does not exist."
+            )
+
+        if self.verbose:
+            print(f"Writing metadata to {filepath}...", file=sys.stderr)
+        text = fetch_text(METADATA_URL)
+        filepath.write_text(text)
+
+    def download_to_directory(
+        self,
+        dir: str | Path,
+        skip_existing: bool = True,
+        raise_for_status: bool = True,
+    ) -> AirbaseRequest:
+        """
+        Download into a directory, preserving original file structure.
+
+        :param dir: The directory to save files in (must exist)
+        :param skip_existing: (optional) Don't re-download files if
+            they exist in `dir`. If False, existing files in `dir` may
+            be overwritten. Default True.
+        :param raise_for_status: (optional) Raise exceptions if
+            download links return "bad" HTTP status codes. If False,
+            a :py:func:`warnings.warn` will be issued instead. Default True.
+
+        :return: self
+        """
+        # ensure the directory exists
+        dir = Path(dir)
+        if not dir.is_dir():
+            raise NotADirectoryError(f"{dir.resolve()} is not a directory.")
+
+        self._get_csv_links()
+
+        if self.verbose:
+            print(f"Downloading CSVs to {dir}...", file=sys.stderr)
+
+        fetch_to_directory(
+            self._csv_links,
+            dir,
+            skip_existing=skip_existing,
+            progress=self.verbose,
+            raise_for_status=raise_for_status,
+        )
+
+        return self
     def __init__(
         self,
         country: str | list[str] | None = None,
@@ -287,45 +346,6 @@ class AirbaseRequest:
                 file=sys.stderr,
             )
 
-    def download_to_directory(
-        self,
-        dir: str | Path,
-        skip_existing: bool = True,
-        raise_for_status: bool = True,
-    ) -> AirbaseRequest:
-        """
-        Download into a directory, preserving original file structure.
-
-        :param dir: The directory to save files in (must exist)
-        :param skip_existing: (optional) Don't re-download files if
-            they exist in `dir`. If False, existing files in `dir` may
-            be overwritten. Default True.
-        :param raise_for_status: (optional) Raise exceptions if
-            download links return "bad" HTTP status codes. If False,
-            a :py:func:`warnings.warn` will be issued instead. Default True.
-
-        :return: self
-        """
-        # ensure the directory exists
-        dir = Path(dir)
-        if not dir.is_dir():
-            raise NotADirectoryError(f"{dir.resolve()} is not a directory.")
-
-        self._get_csv_links()
-
-        if self.verbose:
-            print(f"Downloading CSVs to {dir}...", file=sys.stderr)
-
-        fetch_to_directory(
-            self._csv_links,
-            dir,
-            skip_existing=skip_existing,
-            progress=self.verbose,
-            raise_for_status=raise_for_status,
-        )
-
-        return self
-
     def download_to_file(
         self, filepath: str | Path, raise_for_status: bool = True
     ) -> AirbaseRequest:
@@ -360,23 +380,3 @@ class AirbaseRequest:
         )
 
         return self
-
-    def download_metadata(self, filepath: str | Path) -> None:
-        """
-        Download the metadata TSV file.
-
-        See http://discomap.eea.europa.eu/map/fme/AirQualityExport.htm.
-
-        :param filepath: Where to save the TSV
-        """
-        # ensure the path is valid
-        filepath = Path(filepath)
-        if not filepath.parent.is_dir():
-            raise NotADirectoryError(
-                f"{filepath.parent.resolve()} does not exist."
-            )
-
-        if self.verbose:
-            print(f"Writing metadata to {filepath}...", file=sys.stderr)
-        text = fetch_text(METADATA_URL)
-        filepath.write_text(text)
