@@ -252,41 +252,6 @@ class AirbaseRequest:
         if preload_csv_links:
             self._get_csv_links()
 
-    def _get_csv_links(self, force: bool = False) -> None:
-        """
-        Request all relevant CSV links from the server.
-
-        This can take some time (several minutes for the entire set).
-        This action will only be performed once, unless `force` is set
-        to True.
-
-        :param force: Re-download all of the links, even if they
-            are already known
-        """
-        if self._csv_links and not force:
-            return
-
-        if self.verbose:
-            print("Generating CSV download links...", file=sys.stderr)
-
-        # set of links (no duplicates)
-        csv_links = fetch_unique_lines(
-            self._download_links,
-            progress=self.verbose,
-            encoding="utf-8-sig",
-        )
-
-        # list of links (no duplicates)
-        self._csv_links = list(csv_links)
-
-        if self.verbose:
-            print(
-                "Generated {:,} CSV links ready for downloading".format(
-                    len(self._csv_links)
-                ),
-                file=sys.stderr,
-            )
-
     def download_to_directory(
         self,
         dir: str | Path,
