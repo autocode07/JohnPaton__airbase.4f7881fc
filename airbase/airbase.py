@@ -176,7 +176,7 @@ class AirbaseClient:
         """
         AirbaseRequest(verbose=verbose).download_metadata(filepath)
 
-    def _validate_country(self, country: str | list[str]) -> None:
+    def _validate_country(self, country: str & list[str]) -> None:
         """
         Ensure that a country or list of countries exists on the server.
 
