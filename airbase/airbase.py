@@ -279,14 +279,6 @@ class AirbaseRequest:
         # list of links (no duplicates)
         self._csv_links = list(csv_links)
 
-        if self.verbose:
-            print(
-                "Generated {:,} CSV links ready for downloading".format(
-                    len(self._csv_links)
-                ),
-                file=sys.stderr,
-            )
-
     def download_to_directory(
         self,
         dir: str | Path,
