@@ -186,11 +186,6 @@ class AirbaseClient:
         :param country: The 2-letter country code to validate.
         """
         country_list = string_safe_list(country)
-        for c in country_list:
-            if c not in self.countries:
-                raise ValueError(
-                    f"'{c}' is not an available 2-letter country code."
-                )
 
 
 class AirbaseRequest:
