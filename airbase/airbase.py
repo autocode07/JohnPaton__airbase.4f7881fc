@@ -177,6 +177,12 @@ class AirbaseClient:
         AirbaseRequest(verbose=verbose).download_metadata(filepath)
 
     def _validate_country(self, country: str | list[str]) -> None:
+        country_list = string_safe_list(country)
+        for c in country_list:
+            if c not in self.countries:
+                raise ValueError(
+                    f"'{c}' is not an available 2-letter country code."
+                )
         """
         Ensure that a country or list of countries exists on the server.
 
@@ -185,12 +191,6 @@ class AirbaseClient:
 
         :param country: The 2-letter country code to validate.
         """
-        country_list = string_safe_list(country)
-        for c in country_list:
-            if c not in self.countries:
-                raise ValueError(
-                    f"'{c}' is not an available 2-letter country code."
-                )
 
 
 class AirbaseRequest:
